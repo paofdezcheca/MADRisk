@@ -575,12 +575,7 @@ app.layout = html.Div(
                             "prioridad alta, la mayoría de las personas no sufre una lesión "
                             "grave. El modelo solo conoce las características del aviso, no el "
                             "estado real de los heridos.",
-                            style={"color": "#6b7280", "marginTop": "14px"},
-                        ),
-                        html.P(
-                            "Proyecto académico (DAVD, ICAI) con datos abiertos del "
-                            "Ayuntamiento de Madrid. No es una herramienta oficial.",
-                            style={"color": "#6b7280", "marginBottom": "0"},
+                            style={"color": "#6b7280", "marginTop": "14px", "marginBottom": "0"},
                         ),
                     ],
                     style=ESTILO_TARJETA,
