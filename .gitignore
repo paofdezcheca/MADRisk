@@ -30,3 +30,6 @@ build/
 .idea/
 .vscode/
 *.swp
+
+# Instrucciones locales de trabajo
+CLAUDE.md
