@@ -109,16 +109,18 @@ def probabilidad_grave(modelo, X: pd.DataFrame) -> float:
     return float(modelo.predict_proba(X)[0][1])
 
 
-def evaluar_umbrales(modelo, X_test, y_test, umbrales) -> None:
+def evaluar_umbrales(modelo, X_test, y_test, umbrales) -> dict:
     """Recall, precisión y F1 de la clase grave según el umbral de probabilidad.
 
     Con un 2 % de graves, el modelo casi nunca da más de 0,5 de probabilidad, así que
     el umbral por defecto (0,5) no detecta ningún grave. Bajando el umbral se detectan
     más graves (sube el recall) a costa de más falsas alarmas (baja la precisión).
     Usa `predict_proba`, que no aparece en el curso (ver `probabilidad_grave`).
+    Devuelve {umbral: {"recall": r, "precision": p, "f1": f}} para poder guardarlo.
     """
     probabilidades = modelo.predict_proba(X_test)[:, 1]
     graves = int((y_test == 1).sum())
+    resultado = {}
     print("Clase grave según el umbral de probabilidad:")
     for umbral in umbrales:
         marcados = probabilidades >= umbral
@@ -127,11 +129,13 @@ def evaluar_umbrales(modelo, X_test, y_test, umbrales) -> None:
         recall = aciertos / max(graves, 1)
         precision = aciertos / max(int(marcados.sum()), 1)
         f1 = 2 * precision * recall / max(precision + recall, 1e-9)
+        resultado[umbral] = {"recall": recall, "precision": precision, "f1": f1}
         print(
             f"  umbral {umbral:.2f}: recall {recall:.2f} | precisión {precision:.2f} "
             f"| F1 {f1:.2f} | personas marcadas como graves: {int(marcados.sum())}"
         )
     print()
+    return resultado
 
 
 def probabilidad_persona(modelo, codigos: dict, caracteristicas: dict) -> float:

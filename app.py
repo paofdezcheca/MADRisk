@@ -37,6 +37,7 @@ paquete = joblib.load(Path(__file__).resolve().parent / "model.joblib")
 modelo = paquete["modelo"]
 codigos = paquete["codigos"]
 niveles = paquete["niveles"]  # % real de graves dentro de cada nivel (datos de prueba)
+metricas = paquete["metricas"]  # recall, precisión y F1 de la clase grave (datos de prueba)
 
 # % medio de personas graves entre las de lesividad informada
 media_graves = datos["grave"].mean() * 100
@@ -95,6 +96,11 @@ def formato_miles(numero):
 def un_decimal(numero):
     """12.34 -> '12,3' (coma decimal a la española)."""
     return f"{numero:.1f}".replace(".", ",")
+
+
+def dos_decimales(numero):
+    """0.333 -> '0,33' (coma decimal a la española)."""
+    return f"{numero:.2f}".replace(".", ",")
 
 
 def valor_mas_frecuente(columna):
@@ -390,7 +396,6 @@ for nivel in ["Alta", "Media", "Baja"]:
     )
 
 
-
 def tarjeta_dato(valor, texto, color=AZUL):
     """Cifra grande con una explicación debajo (la franja de datos clave de la cabecera)."""
     return html.Div(
@@ -556,6 +561,15 @@ app.layout = html.Div(
                             "cada nivel (datos que no vio al entrenar):"
                         ),
                         *filas_niveles,
+                        html.P(
+                            "Fiabilidad en la clase grave (datos de prueba, tomando la prioridad "
+                            f"ALTA como aviso de grave): recall {dos_decimales(metricas['recall'])}, "
+                            f"precisión {dos_decimales(metricas['precision'])} y F1 "
+                            f"{dos_decimales(metricas['f1'])}. Detecta uno de cada tres graves, "
+                            "con bastantes falsas alarmas: por eso muestra la probabilidad y no "
+                            "un sí o un no.",
+                            style={"marginTop": "14px"},
+                        ),
                         html.P(
                             "Es una ayuda para ordenar el riesgo, no un diagnóstico: aun con "
                             "prioridad alta, la mayoría de las personas no sufre una lesión "
